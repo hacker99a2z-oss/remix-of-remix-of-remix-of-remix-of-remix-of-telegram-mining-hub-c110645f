@@ -1,0 +1,529 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root, .dark {
+  --pump-gold: oklch(.77 .15 85);
+  --pump-gold-edge: oklch(.43 .08 75);
+  --pump-gold-light: oklch(.91 .12 88);
+  --pump-slot: oklch(.28 .01 260);
+  --pump-red: oklch(.59 .23 25);
+  --pump-red-light: oklch(.83 .1 25);
+  --pump-red-dark: oklch(.36 .13 25);
+  --pump-green: oklch(.81 .23 145);
+  --pump-metal: oklch(.76 .025 260);
+  --pump-shadow: oklch(.12 .015 260 / .55);
+}
+.water-pump-overlay { position: absolute; left: 400px; top: 280px; width: 541px; height: 430px; pointer-events: none; }
+.water-glass-image, .water-pipe-motion { position: absolute; inset: 0; width: 541px; height: 430px; }
+.water-pipe-fill { fill: none; stroke: var(--water-bright); stroke-width: 20; stroke-linecap: butt; opacity: .38; }
+.water-pipe-current { fill: none; stroke: var(--water-foam); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 17 29; opacity: .65; animation: pipe-current 1.1s linear infinite; }
+.water-pipe-bubbles { fill: none; stroke: var(--water-foam); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1 21 2 37; opacity: .85; animation: pipe-current 1.4s linear infinite; }
+@keyframes pipe-current { to { stroke-dashoffset: -120; } }
+.water-controller-plate { position: absolute; left: 198px; top: 228px; width: 38px; height: 70px; border: 2px solid var(--pump-gold-edge); border-radius: 5px; background: linear-gradient(var(--pump-gold-light), var(--pump-gold)); box-shadow: inset 0 1px 2px var(--pump-gold-light), 0 1px 2px var(--pump-shadow); }
+.water-controller-slot { position: absolute; left: 10px; top: 13px; width: 15px; height: 32px; border-radius: 8px; background: var(--pump-slot); box-shadow: inset 0 1px 3px var(--pump-shadow); }
+.water-on, .water-off { position: absolute; left: 0; width: 100%; text-align: center; font-size: 8px; font-weight: 900; line-height: 10px; color: var(--pump-slot); }
+.water-on { top: 1px; }.water-off { bottom: 1px; }
+.water-on.active { color: var(--pump-green); text-shadow: 0 0 2px var(--pump-slot); }
+.water-off.active { color: var(--pump-red); }
+.water-controller-button { position: absolute; left: 195px; top: 244px; width: 44px; height: 41px; padding: 0; pointer-events: auto; touch-action: none; background: transparent; }
+.water-controller-button:hover { background: transparent; }
+.water-lever-stem { position: absolute; left: 20px; top: 19px; width: 5px; height: 16px; border-radius: 3px; background: linear-gradient(90deg,var(--pump-red-dark),var(--pump-red),var(--pump-red-light)); transition: transform .25s; transform-origin: 50% 0; }
+.water-lever-knob { position: absolute; left: 15px; top: 25px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 25%,var(--pump-red-light),var(--pump-red) 48%,var(--pump-red-dark)); box-shadow: 0 1px 2px var(--pump-shadow); transition: transform .25s; }
+.water-lever-pivot { position: absolute; left: 17px; top: 16px; width: 10px; height: 8px; border-radius: 50%; background: var(--pump-metal); box-shadow: 0 1px 2px var(--pump-shadow); }
+[data-water-on="true"] .water-lever-stem { transform: rotate(180deg); }
+[data-water-on="true"] .water-lever-knob { transform: translateY(-26px); }
+@media (prefers-reduced-motion: reduce) { .water-pipe-current,.water-pipe-bubbles { animation: none; }.water-lever-stem,.water-lever-knob { transition: none; } }
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.129 0.042 264.695);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.129 0.042 264.695);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.129 0.042 264.695);
+  --primary: oklch(0.208 0.042 265.755);
+  --primary-foreground: oklch(0.984 0.003 247.858);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.968 0.007 247.896);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.929 0.013 255.508);
+  --input: oklch(0.929 0.013 255.508);
+  --ring: oklch(0.704 0.04 256.788);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+:root, .dark {
+  --lever-metal: oklch(0.74 0.015 85);
+  --lever-edge: oklch(0.32 0.015 85);
+  --lever-slot: oklch(0.19 0.015 85);
+  --lever-handle: oklch(0.8 0.17 85);
+  --lever-highlight: oklch(0.94 0.08 90);
+  --lever-shadow: oklch(0 0 0 / 40%);
+}
+
+.mining-lever {
+  position: absolute;
+  left: 18%;
+  top: 70%;
+  width: 13%;
+  height: 21%;
+  flex-direction: column;
+  justify-content: center;
+  padding: 9px 4px;
+  border: 2px solid var(--lever-edge);
+  border-radius: 4px;
+  background: var(--lever-metal);
+  box-shadow: 2px 3px 3px var(--lever-shadow);
+  cursor: ns-resize;
+}
+
+.mining-lever > [data-orientation="vertical"] {
+  width: 5px;
+  height: 100%;
+  background: var(--lever-slot);
+}
+
+.mining-lever [data-radix-slider-range] {
+  width: 100%;
+  background: var(--lever-slot);
+}
+
+.mining-lever [role="slider"] {
+  width: 20px;
+  height: 13px;
+  border: 2px solid var(--lever-edge);
+  border-radius: 4px;
+  background: var(--lever-handle);
+  box-shadow: inset 0 2px var(--lever-highlight), 1px 2px 2px var(--lever-shadow);
+}
+
+:root, .dark {
+  --wood-face: oklch(.75 .12 75);
+  --wood-edge: oklch(.43 .09 65);
+  --wood-light: oklch(.86 .12 85);
+  --wood-grain: oklch(.59 .1 68);
+  --sign-text: oklch(.95 .19 100);
+  --sign-text-outline: oklch(.22 .05 60);
+  --water-bright: oklch(.81 .12 218);
+  --water-deep: oklch(.57 .14 240);
+  --water-pond: oklch(.664 .148 238.4);
+  --water-pond-ripple: oklch(.72 .147 232.1);
+  --water-foam: oklch(.96 .035 210);
+  --inlet-metal: oklch(.46 .035 260);
+  --inlet-edge: oklch(.25 .025 260);
+  --inlet-highlight: oklch(.75 .035 260);
+  --worker-shadow: oklch(.2 .04 120 / .28);
+}
+.road-fence-connections { overflow: visible; }
+.fence-rail-edge, .fence-rail-face { fill: none; stroke-width: 4; stroke-linejoin: round; }
+.fence-rail-edge, .fence-post-edge { stroke: var(--wood-edge); }
+.fence-rail-face, .fence-post-face { stroke: var(--wood-face); }
+.fence-post-edge { stroke-width: 6; }
+.fence-post-face { stroke-width: 4; }
+.fence-cap { fill: var(--wood-light); }
+.pond-access { position: absolute; left: 324px; top: 375px; width: 64px; height: 52px; overflow: visible; }
+.dock-edge { fill: var(--wood-edge); stroke: var(--wood-edge); stroke-width: 2; }
+.dock-top { fill: var(--wood-face); stroke: var(--wood-light); stroke-width: 1.5; }
+.dock-seam { fill: none; stroke: var(--wood-grain); stroke-width: 1.5; }
+.gate-post { stroke: var(--wood-face); stroke-width: 5; stroke-linecap: square; }
+.gate-rail-shadow { stroke: var(--wood-edge); stroke-width: 5; }
+.gate-rail { stroke: var(--wood-light); stroke-width: 3; }
+.gate-brace { stroke: var(--wood-face); stroke-width: 3; }
+.pond-gate { transform-origin: 34px 0; transition: transform .8s ease-in-out; }
+[data-gate-open="true"] .pond-gate { transform: rotate(-72deg) scaleX(.65); }
+.water-delivery-scene { z-index: 20; }
+.water-carrier { position: absolute; width: 132px; height: 132px; will-change: transform; z-index: 2; }
+.worker-3d-canvas { position: absolute; inset: 0; overflow: visible; }
+.worker-3d-canvas canvas { display: block; background: transparent; }
+.player-character { position: absolute; left: 0; top: 0; width: 150px; height: 150px; pointer-events: none; z-index: 30; will-change: transform; }
+.player-character canvas { display: block; background: transparent; }
+.orc-impact { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; transform: translate(-50%, -50%); }
+.map-zoom-viewport.react-transform-wrapper { width: 100%; height: 100%; }
+.map-zoom-content.react-transform-component { transform-origin: 0 0; }
+.telegram-profile, .neno-balance {
+  top: calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 12px);
+}
+.telegram-profile { top: calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 4px); left: calc(env(safe-area-inset-left, 0px) + 8px); width: min(42%, 210px); aspect-ratio: 538 / 142; }
+.neno-balance { right: calc(env(safe-area-inset-right, 0px) + 8px); width: min(38%, 190px); height: min(9.08vw, 45.4px); }
+.neno-balance .neno-balance-value { left: 30%; right: 7%; top: 0; bottom: 0; font-size: 16px; }
+/* The sign-in / saved-progress control sits directly under the profile plank. */
+.account-control {
+  left: calc(env(safe-area-inset-left, 0px) + 8px);
+  top: calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 4px + min(42%, 210px) * 0.264 + 10px);
+}
+.hud-text { color: var(--joystick-highlight); text-shadow: 0 1px 0 var(--refer-ink), 0 0 2px var(--refer-ink); }
+.coin-crate-amount { color: var(--mine-pop-gold); font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: .5px; text-shadow: -1px 0 0 var(--mine-pop-outline), 1px 0 0 var(--mine-pop-outline), 0 -1px 0 var(--mine-pop-outline), 0 1px 0 var(--mine-pop-outline), 0 0 4px var(--mine-pop-deep), 0 3px 5px var(--worker-shadow); }
+.coin-crate-image { filter: drop-shadow(3px 6px 4px var(--worker-shadow)); }
+.player-foot-shadow { position: absolute; left: 55px; top: 136px; width: 50px; height: 12px; border-radius: 50%; background: var(--worker-shadow); filter: blur(2px); }
+:root, .dark {
+  --joystick-base: oklch(.22 .025 150 / .58);
+  --joystick-rim: oklch(.94 .04 90 / .68);
+  --joystick-knob: oklch(.86 .1 90);
+  --joystick-highlight: oklch(.98 .025 90);
+  --joystick-edge: oklch(.46 .06 85);
+  --joystick-shadow: oklch(.12 .025 130 / .4);
+  /* +0.01 that rises with the chimney smoke: warm gold on a brown outline. */
+  --mine-pop-gold: oklch(.82 .13 85);
+  --mine-pop-deep: oklch(.55 .12 65);
+  --mine-pop-outline: oklch(.28 .06 60);
+}
+.player-joystick { position: absolute; left: 24px; bottom: max(150px, calc(env(safe-area-inset-bottom) + 108px)); width: 136px; height: 136px; border-radius: 50%; border: 2px solid var(--joystick-rim); background: var(--joystick-base); box-shadow: inset 0 2px 8px var(--joystick-shadow), 0 4px 16px var(--joystick-shadow); touch-action: none; cursor: move; z-index: 50; backdrop-filter: blur(3px); }
+.joystick-knob { position: absolute; left: 35px; top: 35px; width: 62px; height: 62px; border-radius: 50%; border: 3px solid var(--joystick-edge); background: radial-gradient(circle at 35% 25%, var(--joystick-highlight), var(--joystick-knob)); box-shadow: inset 0 2px 1px var(--joystick-highlight), 0 5px 8px var(--joystick-shadow); pointer-events: none; will-change: transform; display: grid; place-items: center; }
+.joystick-knob > span { width: 24px; height: 24px; border: 2px solid var(--joystick-edge); border-radius: 50%; opacity: .45; }
+.joystick-direction { position: absolute; color: var(--joystick-rim); font-size: 25px; line-height: 22px; width: 22px; height: 22px; text-align: center; pointer-events: none; }
+.joystick-up { top: 7px; left: 55px; }.joystick-down { bottom: 8px; left: 55px; }.joystick-left { left: 5px; top: 55px; }.joystick-right { right: 5px; top: 55px; }
+@media (max-width: 400px) { .player-joystick { left: 18px; } }
+.delivery-bucket { position: absolute; left: 0; top: 0; width: 24px; height: 28px; overflow: visible; transform-origin: 12px 10px; will-change: transform; }
+.bucket-body { fill: var(--wood-grain); stroke: var(--wood-edge); stroke-width: 1.2; }
+.bucket-band, .bucket-handle { fill: none; stroke: var(--inlet-highlight); stroke-width: 1.5; }
+.bucket-rim { fill: var(--wood-edge); stroke: var(--wood-face); stroke-width: 1.5; }
+.bucket-water { fill: var(--water-bright); stroke: var(--water-foam); stroke-width: .6; }
+.pour-stream { position: absolute; left: 279px; top: 210px; width: 35px; height: 35px; opacity: 0; z-index: 4; }
+.pour-stream path { fill: none; stroke: var(--water-bright); stroke-width: 3; stroke-dasharray: 5 2; }
+[data-pour-running="true"] .pour-stream { opacity: 1; }
+[data-phase="pouring"] .pour-stream path { animation: pump-water .35s linear infinite; }
+.machine-steps { overflow: visible; }
+.step-riser { fill: var(--wood-edge); stroke: var(--wood-grain); stroke-width: 1; }
+.step-tread { fill: var(--wood-face); stroke: var(--wood-edge); stroke-width: 1; }
+.step-highlight { fill: none; stroke: var(--wood-light); stroke-width: 2; }
+.machine-water-inlet { position: absolute; left: 278px; top: 228px; width: 28px; height: 32px; overflow: visible; }
+.inlet-body { fill: var(--inlet-metal); stroke: var(--inlet-edge); stroke-width: 4; stroke-linejoin: round; }
+.inlet-rim { fill: var(--inlet-edge); stroke: var(--inlet-highlight); stroke-width: 3; }
+.inlet-water { fill: var(--water-deep); }
+.pond-ripple { position: absolute; left: 336px; top: 410px; width: 24px; height: 10px; border: 2px solid var(--water-foam); border-radius: 50%; opacity: 0; }
+[data-phase="filling"] .pond-ripple { animation: water-ripple 1.2s ease-out infinite; }
+.inlet-splash { position: absolute; left: 291px; top: 237px; opacity: 0; }
+[data-pour-running="true"] .inlet-splash { opacity: 1; }
+.inlet-splash i { position: absolute; width: 3px; height: 5px; border-radius: 50%; background: var(--water-foam); animation: water-splash .55s ease-out infinite; }
+.inlet-splash i:nth-child(2) { left: 6px; animation-delay: .18s; }
+.inlet-splash i:nth-child(3) { left: -5px; animation-delay: .35s; }
+@keyframes water-ripple { from { transform: scale(.3); opacity: .85; } to { transform: scale(1.5); opacity: 0; } }
+@keyframes water-splash { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-10px); opacity: 0; } }
+.pond-pump { position: absolute; left: 326px; top: 340px; width: 23px; height: 51px; overflow: visible; }
+.pump-pipe { fill: none; stroke: var(--inlet-highlight); stroke-width: 5; stroke-linecap: round; }
+.pump-handle { fill: none; stroke: var(--inlet-metal); stroke-width: 3; transform-origin: 5px 8px; }
+.pump-base { fill: var(--inlet-metal); }
+.pump-flow { fill: none; stroke: var(--water-bright); stroke-width: 3; stroke-linecap: round; opacity: 0; }
+[data-tap-running="true"] .pump-flow { opacity: .9; stroke-dasharray: 4 2; animation: pump-water .4s linear infinite; }
+@keyframes pump-water { to { stroke-dashoffset: -6; } }
+@keyframes pump-handle { to { transform: rotate(-24deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .pond-gate { transition: none; }
+  .pond-ripple, .inlet-splash i, .pump-flow, .pump-handle, .pour-stream path { animation: none !important; }
+}
+
+
+:root, .dark {
+  --refer-ink: oklch(0.32 0.07 45);
+  --refer-field: oklch(0.96 0.04 85);
+  --refer-fill: oklch(0.78 0.2 145);
+  --refer-fill-glow: oklch(0.6 0.19 145);
+  --refer-blue: oklch(0.72 0.16 240);
+  --refer-blue-glow: oklch(0.55 0.19 255);
+  --refer-track: oklch(0.55 0.06 55);
+  --refer-track-edge: oklch(0.4 0.05 50);
+  --refer-bar-edge: oklch(0.38 0.13 145);
+  --withdraw-card: oklch(0.99 0.015 95);
+  --withdraw-rim: oklch(0.86 0.17 92);
+  --withdraw-rim-edge: oklch(0.7 0.15 75);
+  --task-sky: oklch(.81 .09 235);
+  --task-ink: oklch(.23 .07 310);
+  --task-button-ink: oklch(.99 .01 95);
+  --task-button-shadow: oklch(.28 .09 255);
+  --task-divider: oklch(.72 .1 80 / .55);
+  --task-scroll-thumb: oklch(.66 .12 80);
+}
+.task-page { background: var(--task-sky); }
+.task-row { gap: 2cqw; color: var(--task-ink); }
+.task-logo { width: 10cqw; height: 10cqw; object-fit: contain; }
+.task-name { font-size: 3.4cqw; font-weight: 900; line-height: 1.2; }
+.task-message { font-size: 2.5cqw; font-weight: 600; line-height: 1.4; }
+.task-demo { font-size: 1.9cqw; color: var(--refer-ink); }
+.task-action { width: 21cqw; height: 9cqw; padding: 0; border-radius: 3cqw; }
+.task-action:hover, .task-reward:hover { background: transparent; }
+.task-button-label { font-size: 3.5cqw; line-height: 1; font-weight: 900; color: var(--task-button-ink); text-shadow: 0 1px 2px var(--task-button-shadow); }
+.task-button-label small { display: block; font-size: 2cqw; line-height: 1.2; }
+.task-milestone-list { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 0 1.2cqw; scrollbar-width: thin; scrollbar-color: var(--task-scroll-thumb) transparent; }
+.task-milestone { gap: 2cqw; min-height: 11.5cqw; padding: 2.2cqw 0; }
+.task-milestone + .task-milestone { border-top: 2px solid var(--task-divider); }
+.task-referral-logo { width: 9cqw; height: 6.8cqw; object-fit: contain; }
+.task-count { color: var(--task-ink); font-weight: 900; font-size: 4cqw; }
+.task-arrow { width: 5cqw; height: 5cqw; color: var(--refer-fill-glow); stroke-width: 3; }
+.task-reward { width: 29cqw; height: 7cqw; padding: 0; gap: 1cqw; border-radius: 3cqw; }
+.task-reward:disabled { opacity: .45; }
+.task-reward .task-button-label { font-size: 3.2cqw; }
+.task-token { width: 4.9cqw; height: 4.9cqw; object-fit: contain; }
+.task-notice { text-align: center; color: var(--task-ink); font-size: 2.5cqw; font-weight: 700; }
+@keyframes mining-pop {
+  0% { transform: translate(-50%, -50%) translate(0, 0) scale(.35); opacity: 0; }
+  14% { opacity: 1; }
+  65% { opacity: .85; }
+  100% { transform: translate(-50%, -50%) translate(-12px, -86px) scale(1.35); opacity: 0; }
+}
+.mining-pop { left: 0; top: 0; animation: mining-pop 3s ease-out forwards;
+  color: var(--mine-pop-gold);
+  text-shadow:
+    0 0 0 var(--mine-pop-outline),
+    -1px 0 0 var(--mine-pop-outline), 1px 0 0 var(--mine-pop-outline),
+    0 -1px 0 var(--mine-pop-outline), 0 1px 0 var(--mine-pop-outline),
+    0 0 4px var(--mine-pop-deep); }
+
+.machine-smoke{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:9999px;opacity:0;
+  background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.95),rgba(225,225,225,.75) 45%,rgba(190,190,190,0) 72%);
+  filter:blur(1.5px);animation:machine-smoke 3s ease-out forwards;will-change:transform,opacity}
+@keyframes machine-smoke{0%{transform:translate(0,0) scale(var(--puff-start,.4));opacity:0}12%{opacity:var(--puff-opacity,.9)}
+  60%{opacity:var(--puff-mid,.55)}100%{transform:translate(var(--dx,-10px),-90px) scale(var(--puff-end,3.2));opacity:0}}
+@media (prefers-reduced-motion: reduce){.machine-smoke{animation-duration:6s}}
+
+/* Green standing spots on the road and the popup above the one in use. */
+:root, .dark {
+  --spot-green: oklch(.82 .24 142);
+  --spot-green-deep: oklch(.5 .17 145);
+  --spot-glow: oklch(.88 .22 140 / .55);
+  --spot-popup-bg: oklch(.24 .05 150 / .94);
+  --spot-popup-ink: oklch(.98 .03 120);
+  --plan-gold: oklch(.86 .16 90);
+  --plan-stop: oklch(.6 .2 25);
+}
+.map-spot { z-index: 1; }
+.map-spot ellipse { transform-box: fill-box; transform-origin: center; }
+.map-spot-fill { fill: var(--spot-glow); opacity: .45; animation: spot-breathe 1.8s ease-in-out infinite alternate; }
+.map-spot-ring { fill: none; stroke: var(--spot-green); stroke-width: 3.5; filter: drop-shadow(0 0 3px var(--spot-green)) drop-shadow(0 1px 0 var(--spot-green-deep)); }
+.map-spot-core { fill: var(--spot-green); opacity: .5; }
+.map-spot-pulse { fill: none; stroke: var(--spot-green); stroke-width: 2.5; opacity: 0; animation: spot-pulse 1.8s ease-out infinite; }
+.map-spot-pulse-late { animation-delay: .9s; }
+.map-spot[data-active="true"] .map-spot-fill { opacity: .85; animation: none; }
+.map-spot[data-active="true"] .map-spot-ring { stroke-width: 4.5; }
+@keyframes spot-pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.55); opacity: 0; } }
+@keyframes spot-breathe { from { opacity: .25; } to { opacity: .6; } }
+.map-spot-popup { z-index: 3000; transform-origin: 50% 100%; transform: translate(-50%, -100%) scale(var(--map-inv, 1)) translateX(var(--shift, 0px)); }
+.map-spot-popup-card { position: relative; min-width: 96px; padding: 8px 14px; border-radius: 12px; border: 2px solid var(--spot-green); background: var(--spot-popup-bg); color: var(--spot-popup-ink); font-size: 14px; font-weight: 800; text-align: center; white-space: nowrap; box-shadow: 0 6px 14px var(--worker-shadow), 0 0 10px var(--spot-glow); transform-origin: 50% 100%; animation: spot-popup-in .22s cubic-bezier(.2, 1.4, .4, 1) both; }
+.map-spot-popup-card::after { content: ""; position: absolute; left: calc(50% - var(--shift, 0px)); bottom: -8px; width: 12px; height: 12px; margin-left: -6px; background: var(--spot-popup-bg); border-right: 2px solid var(--spot-green); border-bottom: 2px solid var(--spot-green); transform: rotate(45deg); }
+.plan-title { margin: 0 0 6px; font-size: 13px; color: var(--spot-green); }
+.plan-row { display: grid; grid-template-columns: 34px 46px 84px auto; align-items: center; gap: 6px; padding: 4px 0; border-top: 1px solid oklch(1 0 0 / .14); font-size: 12px; text-align: left; }
+.plan-row[data-testid="water-plan"] { grid-template-columns: 46px 84px auto; }
+.plan-tokens { display: inline-flex; align-items: center; gap: 3px; font-size: 14px; }
+.plan-tokens img { width: 15px; height: 15px; }
+.plan-price { display: inline-flex; align-items: center; gap: 4px; color: var(--plan-gold); }
+.plan-coin { flex: none; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, oklch(.95 .12 95), var(--plan-gold) 60%, oklch(.6 .14 70)); }
+.plan-buy { min-width: 54px; padding: 6px 10px; font-variant-numeric: tabular-nums; border-radius: 8px; border: 1px solid var(--spot-green-deep); background: var(--spot-green); color: oklch(.2 .06 150); font-size: 12px; font-weight: 800; cursor: pointer; }
+.plan-buy:active:not(:disabled) { transform: translateY(1px); }
+.plan-buy:disabled { opacity: .45; cursor: default; }
+.plan-actions { display: flex; gap: 8px; padding-top: 6px; border-top: 1px solid oklch(1 0 0 / .14); }
+.plan-actions .plan-buy { flex: 1; }
+.plan-stop { background: var(--plan-stop); border-color: oklch(.4 .15 25); color: oklch(.98 .02 25); }
+.plan-timer { position: absolute; left: 50%; top: 22px; transform-origin: 50% 100%; transform: translateX(-50%) scale(var(--map-inv, 1)); padding: 1px 7px; border-radius: 8px; border: 1.5px solid var(--spot-green); background: var(--spot-popup-bg); color: var(--spot-popup-ink); font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-timer[data-running="false"] { border-color: var(--plan-gold); color: var(--plan-gold); }
+.map-spot-popup[data-side="right"] { transform-origin: 0 50%; transform: translate(0, -50%) scale(var(--map-inv, 1)); }
+.map-spot-popup[data-side="right"] .map-spot-popup-card { transform-origin: 0 50%; }
+.map-spot-popup[data-side="right"] .map-spot-popup-card::after { left: -8px; bottom: calc(50% - 6px); margin-left: 0; border-right: 0; border-left: 2px solid var(--spot-green); }
+@keyframes spot-popup-in { from { transform: scale(.4) translateY(10px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .map-spot-pulse, .map-spot-fill, .map-spot-popup-card { animation: none; } }
+
+/* Mining machine front panel: handle, OFF / ON signs and their lamps (world px, under the miner). */
+:root, .dark {
+  --machine-off: oklch(.66 .26 27);
+  --machine-off-dim: oklch(.36 .09 27);
+  --machine-on: oklch(.86 .27 145);
+  --machine-on-dim: oklch(.36 .08 145);
+  --machine-sign-bg: oklch(.2 .02 250 / .88);
+  --machine-steel: linear-gradient(90deg, oklch(.5 0 0), oklch(.95 0 0), oklch(.55 0 0));
+  --machine-knob: radial-gradient(circle at 35% 30%, oklch(.85 .1 20), oklch(.58 .24 27) 45%, oklch(.32 .13 27));
+}
+.machine-controller { position: absolute; left: 0; top: 0; z-index: 10; pointer-events: none; }
+.machine-sign { position: absolute; transform: translate(-50%, -50%); padding: 0 2.5px; border-radius: 3px; background: var(--machine-sign-bg); font-size: 8px; line-height: 11px; font-weight: 900; letter-spacing: .3px; transition: color .35s, text-shadow .35s, box-shadow .35s; }
+.machine-sign[data-kind="off"] { color: var(--machine-off-dim); }
+.machine-sign[data-kind="on"] { color: var(--machine-on-dim); }
+.machine-sign[data-kind="off"][data-lit="true"] { color: var(--machine-off); text-shadow: 0 0 4px var(--machine-off), 0 0 8px var(--machine-off); box-shadow: 0 0 7px var(--machine-off); }
+.machine-sign[data-kind="on"][data-lit="true"] { color: var(--machine-on); text-shadow: 0 0 4px var(--machine-on), 0 0 8px var(--machine-on); box-shadow: 0 0 7px var(--machine-on); }
+.machine-lamp { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; border: 1px solid oklch(.2 .02 250); transition: background-color .35s, box-shadow .35s; }
+.machine-lamp[data-kind="off"] { background: var(--machine-off-dim); }
+.machine-lamp[data-kind="on"] { background: var(--machine-on-dim); }
+.machine-lamp[data-kind="off"][data-lit="true"] { background: var(--machine-off); box-shadow: 0 0 6px 2px var(--machine-off); }
+.machine-lamp[data-kind="on"][data-lit="true"] { background: var(--machine-on); box-shadow: 0 0 6px 2px var(--machine-on); }
+.machine-lever { position: absolute; width: 0; height: 0; }
+.machine-lever-arm { position: absolute; left: 0; bottom: 0; width: 12px; transform-origin: 50% 100%; transition: transform .3s ease-out; }
+.machine-lever-rod { position: absolute; left: 50%; bottom: 0; top: 5px; width: 4px; margin-left: -2px; border-radius: 9999px; background: var(--machine-steel); box-shadow: 0 1px 2px oklch(0 0 0 / .5); }
+.machine-lever-knob { position: absolute; left: 50%; top: 0; transform: translateX(-50%); border-radius: 50%; background: var(--machine-knob); box-shadow: 0 2px 3px oklch(0 0 0 / .5); }
+.machine-lever-base { position: absolute; left: -8px; top: -4px; width: 16px; height: 8px; border-radius: 9999px; background: radial-gradient(oklch(.9 0 0), oklch(.42 0 0)); box-shadow: 0 1px 2px oklch(0 0 0 / .5); }
+
+/* See-through water pipe: glass patch, masked water, gloss on top. */
+.water-pipes { position: absolute; z-index: 5; pointer-events: none; }
+.water-pipes > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.water-pipes-body { fill: none; stroke: var(--water-pond); stroke-width: 46; }
+.water-pipes-current { fill: none; stroke: var(--water-pond-ripple); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 16 36; opacity: .45; animation: pipe-water-run 1.3s linear infinite; }
+.water-pipes-bubbles { fill: none; stroke: var(--water-foam); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 19 2 30; opacity: .9; animation: pipe-water-run 1.3s linear infinite; }
+.water-pipes-arrow { fill: none; stroke: var(--water-foam); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .6; }
+.water-pipes-drop { fill: var(--water-bright); stroke: var(--water-foam); stroke-width: 1.2; opacity: .7; }
+@keyframes pipe-water-run { to { stroke-dashoffset: -52; } }
+.water-slot { position: absolute; width: 16px; margin-left: -8px; border-radius: 8px; border: 1px solid oklch(.2 .02 250); background: linear-gradient(oklch(.38 .09 150), oklch(.24 .05 150)); box-shadow: inset 0 1px 3px oklch(0 0 0 / .6); }
+.water-knob { position: absolute; left: 0; top: 0; border-radius: 50%; background: var(--machine-knob); box-shadow: 0 2px 3px oklch(0 0 0 / .5), inset 0 1px 1px oklch(1 0 0 / .5); transition: transform .3s ease-out; }
+@media (prefers-reduced-motion: reduce) { .water-pipes-current, .water-pipes-bubbles { animation: none; } }
+
+/* Owner-marked Entry circle: light rises from a fixed native-map ground point. */
+:root, .dark { --entry-green: oklch(.8 .23 145); --entry-light: oklch(.94 .14 145); }
+.entry-glow { overflow: visible; }
+.entry-glow-ring { fill: none; stroke: var(--entry-green); stroke-width: 2.5; filter: drop-shadow(0 0 4px var(--entry-green)); }
+.entry-glow-column { animation: entry-glow-breathe 2.6s ease-in-out infinite alternate; }
+.entry-glow-rise { fill: none; stroke: var(--entry-light); stroke-width: 1.7; animation: entry-glow-rise 2.55s linear infinite; }
+.entry-glow-spark { fill: var(--entry-light); animation: entry-glow-spark 2.4s ease-out infinite; }
+@keyframes entry-glow-rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .65; } 100% { transform: translateY(-62px); opacity: 0; } }
+@keyframes entry-glow-spark { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .85; } 100% { transform: translateY(-58px); opacity: 0; } }
+@keyframes entry-glow-breathe { from { opacity: .55; } to { opacity: .95; } }
+@media (prefers-reduced-motion: reduce) { .entry-glow-rise, .entry-glow-spark { animation: none; opacity: 0; } .entry-glow-column { animation: none; opacity: .7; } }
+/* Speed limit boards beside the track. */
+:root, .dark { --sign-face: oklch(.98 .01 95); --sign-edge: oklch(.55 .22 27); --sign-ink: oklch(.2 .02 260); --sign-post: oklch(.45 .07 60); }
+.speed-board { overflow: visible; }
+.speed-board-shadow { fill: oklch(0 0 0 / .28); }
+.speed-board-post { fill: var(--sign-post); stroke: var(--sign-ink); stroke-width: 1; }
+.speed-board-face { fill: var(--sign-face); stroke: var(--sign-edge); stroke-width: 3; }
+.speed-board-rule { stroke: var(--sign-edge); stroke-width: 1.2; }
+.speed-board-title { fill: var(--sign-edge); font: 900 18px system-ui, sans-serif; }
+.speed-board-limit { fill: var(--sign-ink); font: 900 16px system-ui, sans-serif; }
+
+/* Race mode: the Entry bubble is a button, and the pedals and Exit sit just above the tabs. */
+.entry-prompt-button { display: block; cursor: pointer; }
+.race-controls { bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+/* Top-left corner of the screen, where the owner asked for it. */
+.race-exit { top: calc(env(safe-area-inset-top, 0px) + 16px); }
+
+/* Palace flags: one wind cycle of 24 frames laid side by side; the sheet slides one cell per step. */
+.palace-flag-frames { animation: palace-flag-wave 1.9s steps(24) infinite; will-change: transform; }
+@keyframes palace-flag-wave { to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .palace-flag-frames { animation: none; } }
