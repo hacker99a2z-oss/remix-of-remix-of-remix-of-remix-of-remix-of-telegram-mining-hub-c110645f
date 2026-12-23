@@ -9,7 +9,8 @@ import { createGolem, golemSwing, stepGolem, GOLEM_HEIGHT, GOLEM_HOME, GOLEM_STR
 
 // Canvas box in map px; FEET is where the soles touch the map inside it. The box leaves room for the
 // sword raised over the shoulder, swung out to the side, and the flames above it.
-const SIZE = 210, FEET = 158, PPU = 25, ELEVATION = 35 * Math.PI / 180;
+// Seen from straight above (owner request): the feet sit at the box centre and the camera looks down.
+const SIZE = 210, FEET = SIZE / 2, PPU = 25, ELEVATION = Math.PI / 2;
 // The model is 1 unit tall.
 const GOLEM_SCALE = GOLEM_HEIGHT / PPU;
 
@@ -168,7 +169,7 @@ export function GolemWarrior() {
       style={{ width: SIZE, height: SIZE, transform: `translate3d(${GOLEM_HOME.x - SIZE / 2}px, ${GOLEM_HOME.y - FEET}px, 0)` }}>
       <Canvas style={{ pointerEvents: 'none' }} resize={{ offsetSize: true }} orthographic dpr={[1, import.meta.env.DEV ? 6 : 2]} shadows
         camera={{ position: [0, Math.sin(ELEVATION) * 10, Math.cos(ELEVATION) * 10], left: -half, right: half, top: FEET / PPU, bottom: (FEET - SIZE) / PPU, near: .1, far: 50 }}
-        gl={{ alpha: true, antialias: true }} onCreated={s => { s.gl.setClearColor(0, 0); s.camera.lookAt(0, 0, 0); }}>
+        gl={{ alpha: true, antialias: true }} onCreated={s => { s.gl.setClearColor(0, 0); s.camera.up.set(0, 0, -1); s.camera.lookAt(0, 0, 0); }}>
         <ambientLight intensity={.6} />
         <hemisphereLight args={['#fff7df', '#536b45', 1.6]} />
         <directionalLight position={[-3, 7, 5]} intensity={2.4} color="#fff1cf" castShadow shadow-mapSize={[512, 512]}

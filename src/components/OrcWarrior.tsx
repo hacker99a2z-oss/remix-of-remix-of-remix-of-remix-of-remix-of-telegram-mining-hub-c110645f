@@ -15,7 +15,8 @@ type Props = {
 
 // Canvas box in map px; FEET is where the boots touch the map inside it. The box is tall enough
 // for the axe raised above the head.
-const SIZE = 200, FEET = 158, PPU = 25, ELEVATION = 35 * Math.PI / 180;
+// Seen from straight above (owner request): the feet sit at the box centre and the camera looks down.
+const SIZE = 200, FEET = SIZE / 2, PPU = 25, ELEVATION = Math.PI / 2;
 // The source model is 0.76 units tall; drawn a little shorter than the boy, but much broader.
 const ORC_SCALE = 2.7;
 
@@ -181,7 +182,7 @@ export function OrcWarrior({ runtime, enemyPresent }: Props) {
       style={{ width: SIZE, height: SIZE, transform: `translate3d(${ORC_HOME.x - SIZE / 2}px, ${ORC_HOME.y - FEET}px, 0)` }}>
       <Canvas style={{ pointerEvents: 'none' }} resize={{ offsetSize: true }} orthographic dpr={[1, import.meta.env.DEV ? 6 : 2]} shadows
         camera={{ position: [0, Math.sin(ELEVATION) * 10, Math.cos(ELEVATION) * 10], left: -half, right: half, top: FEET / PPU, bottom: (FEET - SIZE) / PPU, near: .1, far: 50 }}
-        gl={{ alpha: true, antialias: true }} onCreated={s => { s.gl.setClearColor(0, 0); s.camera.lookAt(0, 0, 0); }}>
+        gl={{ alpha: true, antialias: true }} onCreated={s => { s.gl.setClearColor(0, 0); s.camera.up.set(0, 0, -1); s.camera.lookAt(0, 0, 0); }}>
         <ambientLight intensity={.6} />
         <hemisphereLight args={['#fff7df', '#536b45', 1.6]} />
         <directionalLight position={[-3, 7, 5]} intensity={2.4} color="#fff1cf" castShadow shadow-mapSize={[512, 512]}
