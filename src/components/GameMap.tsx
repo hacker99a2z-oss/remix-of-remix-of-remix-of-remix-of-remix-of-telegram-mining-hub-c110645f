@@ -16,7 +16,7 @@ import { MapWidthRuler } from "@/components/MapWidthRuler";
 import { createMiningRuntime } from '@/game/sim/mining-runtime';
 import { TransformWrapper, TransformComponent, type ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
 import { Button } from '@/components/ui/button';
-import { fitMapRegion, followMapPlayer, overviewMapView, OVERVIEW_TILT } from '@/game/map-view';
+import { browseMapScale, centerMapOn, fitMapRegion, followMapPlayer, OVERVIEW_TILT } from '@/game/map-view';
 import grassApron from '@/assets/grass-apron.webp.asset.json';
 import { createRace, racePose, raceDisplayPose, stepRace, RACE_BOUNDS, type RaceInput } from '@/game/sim/race';
 import { createSmoke, stepSmoke } from '@/game/sim/tyre-smoke';
@@ -30,6 +30,9 @@ const MapFigurines = lazy(() => import('./MapFigurine').then(m => ({ default: ()
 // Map world size in px; the map is shown at one fixed scale, a little larger than the screen.
 const WORLD_WIDTH = WORLD.width;
 const WORLD_HEIGHT = WORLD.height;
+
+/** The palace: where the home view opens. */
+const HOME_FOCUS = { x: 1022, y: 360 };
 
 export function GameMap() {
   const viewRef = useRef<HTMLDivElement>(null);
@@ -107,11 +110,13 @@ export function GameMap() {
     if (tabs) bottom = box.bottom - tabs.getBoundingClientRect().top;
     return { top, bottom };
   }, []);
-  // Home: the whole map at once, seen from above with a slight lean.
+  // Home: a close view from above with a slight lean, opened on the palace; the rest is reached by dragging.
   const homeView = useCallback(() => {
     const view = viewRef.current;
-    return view ? overviewMapView({ width: view.clientWidth, height: view.clientHeight }, WORLD, bars()) : null;
-  }, [bars]);
+    if (!view) return null;
+    const size = { width: view.clientWidth, height: view.clientHeight };
+    return centerMapOn(size, WORLD, browseMapScale(size, WORLD), HOME_FOCUS);
+  }, []);
   const raceView = useCallback(() => {
     const view = viewRef.current;
     if (!view) return null;
@@ -205,7 +210,7 @@ export function GameMap() {
     <div
       ref={viewRef}
       data-testid="game-map"
-      className="fixed inset-0 touch-none overflow-hidden bg-background select-none"
+      className="fixed inset-0 cursor-grab touch-none overflow-hidden bg-background select-none active:cursor-grabbing"
       // Anything past the map's grass apron is grass-coloured, never white.
       style={{ backgroundColor: '#4fa814' }}
     >
@@ -218,9 +223,8 @@ export function GameMap() {
         centerZoomedOut
         disablePadding
         wheel={{ disabled: true }}
-        limitToBounds={false}
-        // The whole map is always on screen, so there is nothing to drag to.
-        panning={{ excluded: ['button'], disabled: true }}
+        limitToBounds={!driving && !racing}
+        panning={{ excluded: ['button'], disabled: driving || racing }}
         pinch={{ disabled: true }}
         doubleClick={{ disabled: true }}
         onPanningStart={() => { gesture.current = true; }}

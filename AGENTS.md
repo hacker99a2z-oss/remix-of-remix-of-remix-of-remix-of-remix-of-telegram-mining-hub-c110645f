@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 
-- Home shows the whole map at once, panning off: pure overviewMapView (game/map-view.ts) fits it between the bars, map-world leans by OVERVIEW_TILT, a grass apron inside it fills the screen. Why: owner wants an overhead view with a slight angle and no empty strip.
+- Home opens on the palace at browseMapScale with bounded drag; map-world leans by OVERVIEW_TILT and a grass apron inside it fills past the edges. Why: owner wants a close overhead view with a slight angle, draggable, no empty strip.
 - Map controls use buttons or data-map-control; GameMap skips drag start on both so control gestures never pan the world. Fan spin is rAF-driven with eased speed for smooth start/stop.
 - The machine's vertical power slider and ON/OFF buttons share one React state so either control stays synchronized.
 - Reference-derived scenery overlays retain their source canvas and world placement to preserve object alignment; replace only edited regions and trim attached terrain without resizing sprite canvases so controls stay aligned.
