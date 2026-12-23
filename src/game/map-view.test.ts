@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boundMapView, browseMapScale, centerMapOn, fitMapScale, followMapPlayer } from './map-view';
+import { OVERVIEW_TILT, overviewMapView, boundMapView, browseMapScale, centerMapOn, fitMapScale, followMapPlayer } from './map-view';
 
 import { MAP_ART, WORLD as world } from './map-size';
 import { PX_PER_METRE } from '@/components/MapWidthRuler';
@@ -117,5 +117,23 @@ describe('no empty area past the map', () => {
 
   it.each(screens)('fills the home screen at $width × $height', view => {
     covers(centerMapOn(view, world, browseMapScale(view, world), { x: 616, y: 640 }), view);
+  });
+});
+
+describe('seeing the whole map from above', () => {
+  it.each([{ width: 507, height: 847 }, { width: 1280, height: 800 }, { width: 1400, height: 1281 }])('keeps every edge of the leaning map on a $width × $height screen', view => {
+    const bars = { top: 60, bottom: 90 };
+    const v = overviewMapView(view, world, bars);
+    const t = OVERVIEW_TILT.degrees * Math.PI / 180, P = OVERVIEW_TILT.perspective;
+    // Project the four corners the way the lean draws them, around the map's centre.
+    for (const cx of [-1, 1]) for (const cy of [-1, 1]) {
+      const y = cy * world.height / 2, k = P / (P + y * -Math.sin(t));
+      const sx = v.x + (world.width / 2 + cx * world.width / 2 * k) * v.scale;
+      const sy = v.y + (world.height / 2 + y * Math.cos(t) * k) * v.scale;
+      expect(sx).toBeGreaterThanOrEqual(-.001);
+      expect(sx).toBeLessThanOrEqual(view.width + .001);
+      expect(sy).toBeGreaterThanOrEqual(bars.top - .001);
+      expect(sy).toBeLessThanOrEqual(view.height - bars.bottom + .001);
+    }
   });
 });

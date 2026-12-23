@@ -16,7 +16,8 @@ import { MapWidthRuler } from "@/components/MapWidthRuler";
 import { createMiningRuntime } from '@/game/sim/mining-runtime';
 import { TransformWrapper, TransformComponent, type ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
 import { Button } from '@/components/ui/button';
-import { browseMapScale, centerMapOn, fitMapRegion, followMapPlayer } from '@/game/map-view';
+import { fitMapRegion, followMapPlayer, overviewMapView, OVERVIEW_TILT } from '@/game/map-view';
+import grassApron from '@/assets/grass-apron.webp.asset.json';
 import { createRace, racePose, raceDisplayPose, stepRace, RACE_BOUNDS, type RaceInput } from '@/game/sim/race';
 import { createSmoke, stepSmoke } from '@/game/sim/tyre-smoke';
 import { loadPlans, plans } from '@/game/plans';
@@ -96,16 +97,27 @@ export function GameMap() {
     return () => { delete window.__race; };
   }, [stepRaceCar]);
   // The whole race track, fitted between the profile row at the top and the tabs at the bottom.
-  const raceView = useCallback(() => {
+  const bars = useCallback(() => {
     const view = viewRef.current;
-    if (!view) return null;
-    const box = view.getBoundingClientRect();
     let top = 0, bottom = 0;
+    if (!view) return { top, bottom };
+    const box = view.getBoundingClientRect();
     view.querySelectorAll('[data-testid="telegram-profile"], [data-testid="neno-balance"]').forEach(e => { top = Math.max(top, e.getBoundingClientRect().bottom - box.top); });
     const tabs = view.querySelector('[data-testid="tab-bar"]');
     if (tabs) bottom = box.bottom - tabs.getBoundingClientRect().top;
-    return fitMapRegion({ width: view.clientWidth, height: view.clientHeight }, RACE_BOUNDS, { top, bottom }, WORLD);
+    return { top, bottom };
   }, []);
+  // Home: the whole map at once, seen from above with a slight lean.
+  const homeView = useCallback(() => {
+    const view = viewRef.current;
+    return view ? overviewMapView({ width: view.clientWidth, height: view.clientHeight }, WORLD, bars()) : null;
+  }, [bars]);
+  const raceView = useCallback(() => {
+    const view = viewRef.current;
+    if (!view) return null;
+    const { top, bottom } = bars();
+    return fitMapRegion({ width: view.clientWidth, height: view.clientHeight }, RACE_BOUNDS, { top, bottom }, WORLD);
+  }, [bars]);
   const wasRacing = useRef(false);
   useEffect(() => {
     const api = zoomRef.current, view = viewRef.current;
@@ -117,8 +129,8 @@ export function GameMap() {
       if (r) void api.setTransform(r.x, r.y, r.scale, still ? 0 : 900, 'easeInOutCubic');
     } else if (wasRacing.current) {
       wasRacing.current = false;
-      const c = centerMapOn({ width: view.clientWidth, height: view.clientHeight }, WORLD, browse, runtime.current.player);
-      void api.setTransform(c.x, c.y, browse, still ? 0 : 700, 'easeInOutCubic');
+      const c = homeView();
+      if (c) void api.setTransform(c.x, c.y, c.scale, still ? 0 : 700, 'easeInOutCubic');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [racing]);
@@ -152,14 +164,14 @@ export function GameMap() {
     const view = viewRef.current;
     if (!view) return;
     const resize = () => {
-      const size = { width: view.clientWidth, height: view.clientHeight };
-      const next = browseMapScale(size, WORLD);
-      setBrowse(next);
+      const home = homeView();
+      if (!home) return;
+      setBrowse(home.scale);
       const api = zoomRef.current;
       // Open on the spot the player is standing on, not on the middle of the map.
       const fit = racingRef.current ? raceView() : null;
       if (api && fit) void api.setTransform(fit.x, fit.y, fit.scale, 0);
-      else if (api) { const { x, y } = centerMapOn(size, WORLD, next, runtime.current.player); void api.setTransform(x, y, next, 0); }
+      else if (api) void api.setTransform(home.x, home.y, home.scale, 0);
     };
     followRef.current = (x, y, heading) => {
       const api = zoomRef.current;
@@ -187,15 +199,15 @@ export function GameMap() {
       followRef.current = null;
       observer.disconnect();
     };
-  }, [raceView]);
+  }, [raceView, homeView]);
 
   return (
     <div
       ref={viewRef}
       data-testid="game-map"
-      className="fixed inset-0 cursor-grab touch-none overflow-hidden bg-background select-none active:cursor-grabbing"
-      // A screen too narrow to hold the whole track without showing past the map gets grass there, never white.
-      style={racing ? { backgroundColor: '#4fa814' } : undefined}
+      className="fixed inset-0 touch-none overflow-hidden bg-background select-none"
+      // Anything past the map's grass apron is grass-coloured, never white.
+      style={{ backgroundColor: '#4fa814' }}
     >
       <div ref={cameraRef} className="absolute inset-0" data-testid="map-camera">
       <TransformWrapper
@@ -206,8 +218,9 @@ export function GameMap() {
         centerZoomedOut
         disablePadding
         wheel={{ disabled: true }}
-        limitToBounds={!driving && !racing}
-        panning={{ excluded: ['button'], disabled: driving || racing }}
+        limitToBounds={false}
+        // The whole map is always on screen, so there is nothing to drag to.
+        panning={{ excluded: ['button'], disabled: true }}
         pinch={{ disabled: true }}
         doubleClick={{ disabled: true }}
         onPanningStart={() => { gesture.current = true; }}
@@ -218,7 +231,11 @@ export function GameMap() {
         data-testid="map-world"
         className="relative shrink-0"
         // --map-inv undoes the map's scale for small labels that must stay readable at any screen size.
-        style={{ width: WORLD_WIDTH, height: WORLD_HEIGHT, '--map-inv': 1 / browse } as React.CSSProperties}
+        style={{
+          width: WORLD_WIDTH, height: WORLD_HEIGHT, '--map-inv': 1 / browse,
+          // Seen from above with a slight lean; the race keeps its flat view.
+          transform: racing ? undefined : `perspective(${OVERVIEW_TILT.perspective}px) rotateX(${OVERVIEW_TILT.degrees}deg)`,
+        } as React.CSSProperties}
         onMouseDownCapture={event => {
           if (event.target instanceof Element && event.target.closest('button, [data-map-control]')) event.stopPropagation();
         }}
@@ -226,12 +243,14 @@ export function GameMap() {
           if (event.target instanceof Element && event.target.closest('button, [data-map-control]')) event.stopPropagation();
         }}
       >
+        {/* More grass all round, leaning with the map, so a tall screen shows field instead of an empty strip. */}
+        <div aria-hidden className="pointer-events-none absolute" style={{ inset: -2400, backgroundImage: `url(${grassApron.url})`, backgroundPosition: '2400px 2400px' }} />
         <img
           src={mapImage.url}
           alt="Open green grass field with a palace on the right"
           draggable={false}
           fetchPriority="high"
-          className="pointer-events-none absolute top-0 left-0"
+          className="map-art pointer-events-none absolute top-0 left-0"
           width={MAP_ART.width}
           height={MAP_ART.height}
         />

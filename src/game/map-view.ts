@@ -67,3 +67,21 @@ export function fitMapRegion(view: ViewSize, region: MapRegion, bars: { top: num
     y: bars.top + free / 2 - (region.top + region.bottom) / 2 * scale,
   }, view, world);
 }
+
+/** The home map is seen from above, leaning back by this much, as if from a low-flying camera. */
+export const OVERVIEW_TILT = { degrees: 14, perspective: 2600 };
+
+/**
+ * The view that shows the whole map at once between a top bar and a bottom bar. The lean makes
+ * the near (bottom) edge wider than the flat map, so the scale leaves room for that edge too.
+ */
+export function overviewMapView(view: ViewSize, world: ViewSize, bars: { top: number; bottom: number }, tilt = OVERVIEW_TILT): MapView {
+  const free = Math.max(1, view.height - bars.top - bars.bottom);
+  const angle = tilt.degrees * Math.PI / 180, half = world.height / 2;
+  const depth = half * Math.sin(angle), flat = half * Math.cos(angle);
+  // How far the far (top) and near (bottom) edges are drawn from the map's centre, and the near edge's widening.
+  const spread = tilt.perspective / (tilt.perspective - depth);
+  const top = flat * tilt.perspective / (tilt.perspective + depth), bottom = flat * spread;
+  const scale = Math.min(view.width / (world.width * spread), free / (top + bottom));
+  return { scale, x: (view.width - world.width * scale) / 2, y: bars.top + (free - (top + bottom) * scale) / 2 - (half - top) * scale };
+}

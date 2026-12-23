@@ -276,6 +276,11 @@
 .orc-impact { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; transform: translate(-50%, -50%); }
 .map-zoom-viewport.react-transform-wrapper { width: 100%; height: 100%; }
 .map-zoom-content.react-transform-component { transform-origin: 0 0; }
+/* The map picture melts into the grass around it instead of ending on a hard line. */
+.map-art {
+  mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent), linear-gradient(to bottom, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  mask-composite: intersect;
+}
 .telegram-profile, .neno-balance {
   top: calc(max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px) + 12px);
 }
