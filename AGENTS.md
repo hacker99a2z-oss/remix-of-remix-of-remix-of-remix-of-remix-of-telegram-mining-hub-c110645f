@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 
-- Home opens on the palace at browseMapScale with bounded drag, seen straight down: OVERVIEW_TILT 0, map models use a top-down camera (ELEVATION π/2, up -Z, feet at box centre), sims' VIEW_ELEVATION π/2; a grass apron fills past the edges. Why: owner wants to look down onto the models' heads; painted art stays oblique.
+- Home opens on the palace at browseMapScale with bounded drag, seen straight down: OVERVIEW_TILT 0, map models use a top-down camera (ELEVATION π/2, up -Z, feet at box centre), sims' VIEW_ELEVATION π/2; a grass apron fills past the edges. Why: owner wants to see the models' heads.
 - Map controls use buttons or data-map-control; GameMap skips drag start on both so control gestures never pan the world. Fan spin is rAF-driven with eased speed for smooth start/stop.
 - The machine's vertical power slider and ON/OFF buttons share one React state so either control stays synchronized.
 - Reference-derived scenery overlays retain their source canvas and world placement to preserve object alignment; replace only edited regions and trim attached terrain without resizing sprite canvases so controls stay aligned.
