@@ -69,4 +69,4 @@ export function fitMapRegion(view: ViewSize, region: MapRegion, bars: { top: num
 }
 
 /** The home map is seen from above, leaning back by this much, as if from a low-flying camera. */
-export const OVERVIEW_TILT = { degrees: 0, perspective: 2600 };
+export const OVERVIEW_TILT = { degrees: 25, perspective: 2600 };

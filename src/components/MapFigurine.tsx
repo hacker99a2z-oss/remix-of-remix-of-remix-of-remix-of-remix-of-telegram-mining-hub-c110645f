@@ -13,8 +13,8 @@ export const FIGURINES: readonly FigurineSpec[] = [
   { id: 'map-figurine-3', label: 'Red dragon on the palace path', url: figurine3Model.url, spot: { x: 1025, y: 426 }, height: 2.6, yaw: -Math.PI / 2 },
 ];
 // Canvas box in map px; FEET is where the base touches the map inside it.
-// Seen from straight above (owner request): the feet sit at the box centre and the camera looks down.
-const SIZE = 120, FEET = SIZE / 2, PPU = 25, ELEVATION = Math.PI / 2;
+// Seen from 65° above the ground (owner request), so most of the box sits behind the feet.
+const SIZE = 120, FEET = SIZE * .6, PPU = 25, ELEVATION = 65 * Math.PI / 180;
 
 function FigurineModel({ spec, wrapper }: { spec: FigurineSpec; wrapper: RefObject<HTMLDivElement | null> }) {
   const { scene } = useGLTF(spec.url);

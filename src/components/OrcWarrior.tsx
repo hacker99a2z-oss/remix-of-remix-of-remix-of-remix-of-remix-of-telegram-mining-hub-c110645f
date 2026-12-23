@@ -15,8 +15,8 @@ type Props = {
 
 // Canvas box in map px; FEET is where the boots touch the map inside it. The box is tall enough
 // for the axe raised above the head.
-// Seen from straight above (owner request): the feet sit at the box centre and the camera looks down.
-const SIZE = 200, FEET = SIZE / 2, PPU = 25, ELEVATION = Math.PI / 2;
+// Seen from 65° above the ground (owner request), so most of the box sits behind the feet.
+const SIZE = 200, FEET = SIZE * .6, PPU = 25, ELEVATION = 65 * Math.PI / 180;
 // The source model is 0.76 units tall; drawn a little shorter than the boy, but much broader.
 const ORC_SCALE = 2.7;
 

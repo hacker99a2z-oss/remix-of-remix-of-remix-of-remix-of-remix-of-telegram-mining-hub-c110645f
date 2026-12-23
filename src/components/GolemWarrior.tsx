@@ -9,8 +9,8 @@ import { createGolem, golemSwing, stepGolem, GOLEM_HEIGHT, GOLEM_HOME, GOLEM_STR
 
 // Canvas box in map px; FEET is where the soles touch the map inside it. The box leaves room for the
 // sword raised over the shoulder, swung out to the side, and the flames above it.
-// Seen from straight above (owner request): the feet sit at the box centre and the camera looks down.
-const SIZE = 210, FEET = SIZE / 2, PPU = 25, ELEVATION = Math.PI / 2;
+// Seen from 65° above the ground (owner request), so most of the box sits behind the feet.
+const SIZE = 210, FEET = SIZE * .6, PPU = 25, ELEVATION = 65 * Math.PI / 180;
 // The model is 1 unit tall.
 const GOLEM_SCALE = GOLEM_HEIGHT / PPU;
 

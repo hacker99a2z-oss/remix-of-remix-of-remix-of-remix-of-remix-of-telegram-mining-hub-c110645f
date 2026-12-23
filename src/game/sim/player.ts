@@ -5,7 +5,7 @@ export type PlayerState = { x: number; y: number; yaw: number; speed: number; di
 export const WALK_SPEED = 115;
 export const TURN_RESPONSE = 18;
 export const STICK_RADIUS = 43;
-export const VIEW_ELEVATION = Math.PI / 2;
+export const VIEW_ELEVATION = 65 * Math.PI / 180;
 // The marked spot on the dirt road below the pond: where a player stands the first time.
 export const PLAYER_START = { x: 403, y: 936 };
 

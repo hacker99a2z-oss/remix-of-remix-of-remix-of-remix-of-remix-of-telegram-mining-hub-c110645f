@@ -15,8 +15,8 @@ type Props = {
 
 // Canvas box in map px; FEET is where the soles touch the map inside it. The box leaves room for the
 // cleaver raised above the head and swung out to either side.
-// Seen from straight above (owner request): the feet sit at the box centre and the camera looks down.
-const SIZE = 200, FEET = SIZE / 2, PPU = 25, ELEVATION = Math.PI / 2;
+// Seen from 65° above the ground (owner request), so most of the box sits behind the feet.
+const SIZE = 200, FEET = SIZE * .6, PPU = 25, ELEVATION = 65 * Math.PI / 180;
 // The source model is 1 unit tall. The orc guard is 0.76 units at 2.7 but far broader and deeper, so the
 // slimmer barbarian is drawn a little taller to fill the same space on the map.
 const BARBARIAN_SCALE = 2.5;
